@@ -24,6 +24,11 @@ local function default_setting(kind)
             return value ~= "" and value or nil
         end,
         write = function(value)
+            if kind == "agent" then
+                -- --install launches the agent; --select alone can open an installer terminal.
+                return cmd.stream('omarchy default agent --installed "$VALUE" && omarchy default agent --select "$VALUE"',
+                    { env = { VALUE = value } })
+            end
             if kind == "dictation" then
                 if not value:match("^[a-z0-9][a-z0-9-]*$") then
                     error("invalid dictation backend: " .. value)
@@ -39,6 +44,7 @@ local function default_setting(kind)
 end
 
 M.settings = {
+    ["defaults.agent"] = default_setting("agent"),
     ["defaults.browser"] = default_setting("browser"),
     ["defaults.terminal"] = default_setting("terminal"),
     ["defaults.editor"] = default_setting("editor"),
